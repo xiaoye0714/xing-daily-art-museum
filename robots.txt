@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://xiaoye0714.github.io/xing-daily-art-museum/sitemap.xml
