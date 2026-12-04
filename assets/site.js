@@ -104,7 +104,26 @@
     count.textContent = scored.length + ' ' + resultWord;
     if (pages) {
       pages.hidden = totalPages === 1;
-      pages.innerHTML = '<button type="button" data-step="-1"' + (page === 1 ? ' disabled' : '') + '>' + (locale === 'zh' ? '上一页' : 'Previous') + '</button><span>' + page + ' / ' + totalPages + '</span><button type="button" data-step="1"' + (page === totalPages ? ' disabled' : '') + '>' + (locale === 'zh' ? '下一页' : 'Next') + '</button>';
+      const first = Math.max(1, Math.min(page - 3, totalPages - 6));
+      const last = Math.min(totalPages, first + 6);
+      const urlForPage = number => {
+        const url = new URL(location.href);
+        if (input.value.trim()) url.searchParams.set('q', input.value.trim());
+        else url.searchParams.delete('q');
+        if (number > 1) url.searchParams.set('page', number);
+        else url.searchParams.delete('page');
+        return url.href;
+      };
+      const link = (number, label, name) => '<a href="' + esc(urlForPage(number)) + '" data-page="' + number + '"' + (name ? ' aria-label="' + esc(name) + '"' : '') + '>' + label + '</a>';
+      const numberLink = number => number === page
+        ? '<span class="current-page" aria-current="page">' + number + '</span>'
+        : link(number, number, locale === 'zh' ? '第 ' + number + ' 页' : 'Page ' + number);
+      const numbers = Array.from({ length: last - first + 1 }, (_, index) => numberLink(first + index)).join('');
+      pages.innerHTML = (page > 1 ? link(page - 1, locale === 'zh' ? '上一页' : 'Previous') : '')
+        + (first > 1 ? numberLink(1) + (first > 2 ? '<span aria-hidden="true">…</span>' : '') : '')
+        + numbers
+        + (last < totalPages ? (last < totalPages - 1 ? '<span aria-hidden="true">…</span>' : '') + numberLink(totalPages) : '')
+        + (page < totalPages ? link(page + 1, locale === 'zh' ? '下一页' : 'Next') : '');
     }
     results.innerHTML = items.length ? items.map(({ item, matches }) => {
       const matchText = matches.length ? `<p class="search-match">${esc(matchPrefix)}：${esc(matches.join(' · '))}</p>` : '';
@@ -132,16 +151,18 @@
   });
 
   input.addEventListener('input', () => { page = 1; render(); });
+  window.addEventListener('popstate', () => {
+    const current = new URLSearchParams(location.search);
+    input.value = current.get('q') || '';
+    page = Number(current.get('page')) || 1;
+    render();
+  });
   pages?.addEventListener('click', event => {
-    const control = event.target.closest('button[data-step]');
-    if (!control || control.disabled) return;
-    page += Number(control.dataset.step);
-    const next = new URL(location.href);
-    if (input.value.trim()) next.searchParams.set('q', input.value.trim());
-    else next.searchParams.delete('q');
-    if (page > 1) next.searchParams.set('page', page);
-    else next.searchParams.delete('page');
-    history.replaceState({}, '', next);
+    const control = event.target.closest('a[data-page]');
+    if (!control || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    page = Number(control.dataset.page);
+    history.pushState({}, '', control.href);
     render();
     count.focus();
   });

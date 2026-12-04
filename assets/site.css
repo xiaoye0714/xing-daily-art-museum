@@ -19,3 +19,13 @@
 .search-pages:not([hidden]){display:flex;align-items:center;justify-content:center;gap:16px;padding-block:8px 44px}
 .search-pages button{border:1px solid var(--line);border-radius:999px;background:var(--white);padding:8px 16px;color:var(--ink);font:inherit;cursor:pointer}
 .search-pages button:disabled{opacity:.45;cursor:default}
+
+/* Numbered pagination wraps on narrow screens without hiding direct page links. */
+.search-pages:not([hidden]){flex-wrap:wrap;gap:6px}
+.search-pages a,.search-pages .current-page{min-width:36px;min-height:38px;display:inline-grid;place-items:center;padding:4px 9px;border-radius:4px;line-height:1.25}
+.search-pages a:hover,.search-pages a:focus-visible{background:var(--paper-deep)}
+.search-pages .current-page{background:var(--ink);color:var(--white);font-weight:750}
+.archive-filters summary{border:1px solid var(--line);border-radius:5px;background:var(--white);padding:10px 12px}
+.archive-filters summary span{margin-inline:6px}
+.archive-filters summary small{color:var(--muted)}
+.archive-filters .style-links{margin-top:12px}
