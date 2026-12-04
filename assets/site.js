@@ -3,6 +3,8 @@
   const input = document.getElementById('search-input');
   const results = document.getElementById('search-results');
   const count = document.getElementById('result-count');
+  const pages = document.getElementById('search-pages');
+  const pageSize = 12;
   if (!form || !input || !results || !count) return;
 
   const locale = results.dataset.locale;
@@ -18,6 +20,8 @@
   const params = new URLSearchParams(location.search);
   if (params.get('q')) input.value = params.get('q');
   const styleFilter = params.get('style') || '';
+  const dateFilter = params.get('date') || '';
+  let page = Number(params.get('page')) || 1;
 
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const normalize = (value) => String(value ?? '').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
@@ -74,7 +78,7 @@
     const exactStyleQuery = tokens.length === 1 && knownStyles.has(tokens[0]);
 
     let scored = data
-      .filter(item => !styleFilter || item.style === styleFilter)
+      .filter(item => (!styleFilter || item.style === styleFilter) && (!dateFilter || item.date === dateFilter))
       .map(item => {
         if (exactStyleQuery) {
           return normalize(item.style) === tokens[0]
@@ -92,8 +96,16 @@
       a.item.id.localeCompare(b.item.id)
     );
 
-    const items = scored.slice(0, 100);
-    count.textContent = String(items.length) + ' ' + resultWord;
+    // Rank the full index first, then display one page of matches.
+    const totalPages = Math.max(1, Math.ceil(scored.length / pageSize));
+    page = Math.max(1, Math.min(totalPages, Math.floor(page)));
+    const offset = (page - 1) * pageSize;
+    const items = scored.slice(offset, offset + pageSize);
+    count.textContent = scored.length + ' ' + resultWord;
+    if (pages) {
+      pages.hidden = totalPages === 1;
+      pages.innerHTML = '<button type="button" data-step="-1"' + (page === 1 ? ' disabled' : '') + '>' + (locale === 'zh' ? '上一页' : 'Previous') + '</button><span>' + page + ' / ' + totalPages + '</span><button type="button" data-step="1"' + (page === totalPages ? ' disabled' : '') + '>' + (locale === 'zh' ? '下一页' : 'Next') + '</button>';
+    }
     results.innerHTML = items.length ? items.map(({ item, matches }) => {
       const matchText = matches.length ? `<p class="search-match">${esc(matchPrefix)}：${esc(matches.join(' · '))}</p>` : '';
       return '<article class="search-result"><a href="' + item.url + '"><img src="' + item.thumb + '" alt="' + esc(item.title) + '" loading="lazy"><div><p class="eyebrow">' + esc(item.style) + ' · ' + esc(item.date) + '</p><h2>' + esc(item.title) + '</h2><p>' + esc(item.artist) + '</p>' + matchText + '<p class="search-blurb">' + esc(item.blurb) + '</p></div></a></article>';
@@ -113,9 +125,24 @@
     const next = new URL(location.href);
     if (input.value.trim()) next.searchParams.set('q', input.value.trim());
     else next.searchParams.delete('q');
+    page = 1;
+    next.searchParams.delete('page');
     history.replaceState({}, '', next);
     render();
   });
 
-  input.addEventListener('input', render);
+  input.addEventListener('input', () => { page = 1; render(); });
+  pages?.addEventListener('click', event => {
+    const control = event.target.closest('button[data-step]');
+    if (!control || control.disabled) return;
+    page += Number(control.dataset.step);
+    const next = new URL(location.href);
+    if (input.value.trim()) next.searchParams.set('q', input.value.trim());
+    else next.searchParams.delete('q');
+    if (page > 1) next.searchParams.set('page', page);
+    else next.searchParams.delete('page');
+    history.replaceState({}, '', next);
+    render();
+    count.focus();
+  });
 })();

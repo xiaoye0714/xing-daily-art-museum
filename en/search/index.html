@@ -27,9 +27,10 @@
   <main id="main">
     <section class="museum-shell search-head"><p class="eyebrow">Search</p><h1>Search the collection</h1><p class="standfirst">Search titles, artists, styles, stories, and the full 20-part analysis.</p>
       <form class="search-box" id="search-form"><label class="sr-only" for="search-input">Search</label><input id="search-input" name="q" type="search" autocomplete="off" placeholder="Search titles, artists, styles, stories, or visual ideas"><button type="submit">Search collection</button></form>
-      <p class="result-count" id="result-count" aria-live="polite"></p>
+      <p class="result-count" id="result-count" tabindex="-1" aria-live="polite"></p>
     </section>
     <section class="museum-shell search-results" id="search-results" data-locale="en" data-index="/xing-daily-art-museum/assets/search-en.json"></section>
+    <nav class="museum-shell search-pages" id="search-pages" aria-label="Search pagination" hidden></nav>
   </main>
   <footer class="site-footer"><span>Xing · Daily Art Museum</span><span>20 artworks daily · bilingual · verified sources and licenses</span></footer>
 </body>

@@ -27,9 +27,10 @@
   <main id="main">
     <section class="museum-shell search-head"><p class="eyebrow">搜索</p><h1>搜索馆藏</h1><p class="standfirst">搜索作品标题、艺术家、风格、画面故事与二十项分析。</p>
       <form class="search-box" id="search-form"><label class="sr-only" for="search-input">搜索</label><input id="search-input" name="q" type="search" autocomplete="off" placeholder="搜索作品、艺术家、风格或画面关键词"><button type="submit">开始搜索</button></form>
-      <p class="result-count" id="result-count" aria-live="polite"></p>
+      <p class="result-count" id="result-count" tabindex="-1" aria-live="polite"></p>
     </section>
     <section class="museum-shell search-results" id="search-results" data-locale="zh" data-index="/xing-daily-art-museum/assets/search-zh.json"></section>
+    <nav class="museum-shell search-pages" id="search-pages" aria-label="搜索分页" hidden></nav>
   </main>
   <footer class="site-footer"><span>性 · 每日美术馆</span><span>每日 20 幅 · 中英双语 · 来源与许可可核验</span></footer>
 </body>
