@@ -29,3 +29,12 @@
 .archive-filters summary span{margin-inline:6px}
 .archive-filters summary small{color:var(--muted)}
 .archive-filters .style-links{margin-top:12px}
+
+/* Fit tall lead paintings in the opening view without clipping the original composition. */
+.hero{align-items:center;padding-block:clamp(24px,4vw,52px) clamp(40px,6vw,80px)}
+.hero__visual{min-height:0;height:clamp(320px,58svh,540px);background:#201e1a}
+.hero__visual img{min-height:0;width:100%;height:100%;object-fit:contain}
+.hero__copy{padding-bottom:0}
+@media(max-width:900px){
+  .hero__visual{height:clamp(260px,50svh,420px)}
+}
