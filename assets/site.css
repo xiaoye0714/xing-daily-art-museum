@@ -38,3 +38,10 @@
 @media(max-width:900px){
   .hero__visual{height:clamp(260px,50svh,420px)}
 }
+
+/* Defer paint and layout for cards that are well below the first viewport. */
+.art-card:nth-child(n+6),
+.search-result:nth-child(n+9) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
+}

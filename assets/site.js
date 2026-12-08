@@ -17,6 +17,8 @@
     : { title: 'title', artist: 'artist', style: 'style', date: 'date', body: 'content' };
 
   let data = [];
+  let indexLoaded = false;
+  let indexRequest;
   const params = new URLSearchParams(location.search);
   if (params.get('q')) input.value = params.get('q');
   const styleFilter = params.get('style') || '';
@@ -32,31 +34,38 @@
     date: item.date,
     body: item.search || ''
   };
+  const prepareItem = (item) => {
+    const fields = fieldsFor(item);
+    return {
+      ...item,
+      _fields: Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, normalize(value)]))
+    };
+  };
 
   const scoreItem = (item, tokens) => {
-    const fields = fieldsFor(item);
+    const fields = item._fields;
     let score = 0;
     const matched = new Set();
 
     for (const token of tokens) {
       let tokenScore = 0;
-      if (normalize(fields.style).includes(token)) {
+      if (fields.style.includes(token)) {
         tokenScore += 100;
         matched.add('style');
       }
-      if (normalize(fields.title).includes(token)) {
+      if (fields.title.includes(token)) {
         tokenScore += 80;
         matched.add('title');
       }
-      if (normalize(fields.artist).includes(token)) {
+      if (fields.artist.includes(token)) {
         tokenScore += 50;
         matched.add('artist');
       }
-      if (normalize(fields.date).includes(token)) {
+      if (fields.date.includes(token)) {
         tokenScore += 30;
         matched.add('date');
       }
-      if (normalize(fields.body).includes(token)) {
+      if (fields.body.includes(token)) {
         tokenScore += 10;
         matched.add('body');
       }
@@ -72,13 +81,17 @@
   };
 
   const render = () => {
+    if (!indexLoaded) {
+      count.textContent = locale === 'zh' ? '正在载入索引…' : 'Loading the collection…';
+      return;
+    }
     const normalizedQuery = normalize(input.value);
     const tokens = normalizedQuery ? normalizedQuery.split(' ').filter(Boolean) : [];
     const knownStyles = new Set(data.map(item => normalize(item.style)));
     const exactStyleQuery = tokens.length === 1 && knownStyles.has(tokens[0]);
 
     let scored = data
-      .filter(item => (!styleFilter || item.style === styleFilter) && (!dateFilter || item.date === dateFilter))
+      .filter(item => (!styleFilter || normalize(item.style) === normalize(styleFilter)) && (!dateFilter || item.date === dateFilter))
       .map(item => {
         if (exactStyleQuery) {
           return normalize(item.style) === tokens[0]
@@ -127,17 +140,36 @@
     }
     results.innerHTML = items.length ? items.map(({ item, matches }) => {
       const matchText = matches.length ? `<p class="search-match">${esc(matchPrefix)}：${esc(matches.join(' · '))}</p>` : '';
-      return '<article class="search-result"><a href="' + item.url + '"><img src="' + item.thumb + '" alt="' + esc(item.title) + '" loading="lazy"><div><p class="eyebrow">' + esc(item.style) + ' · ' + esc(item.date) + '</p><h2>' + esc(item.title) + '</h2><p>' + esc(item.artist) + '</p>' + matchText + '<p class="search-blurb">' + esc(item.blurb) + '</p></div></a></article>';
+      const srcset = item.thumbSmall && item.thumbSmall !== item.thumb ? item.thumbSmall + ' ' + item.thumbSmallWidth + 'w, ' + item.thumb + ' ' + item.thumbWidth + 'w' : '';
+      return '<article class="search-result"><a href="' + item.url + '"><img src="' + esc(item.thumbSmall || item.thumb) + '"' + (srcset ? ' srcset="' + esc(srcset) + '" sizes="(max-width:620px) 46vw, (max-width:900px) 30vw, 23vw"' : '') + ' width="' + (item.thumbSmallWidth || item.thumbWidth) + '" height="' + (item.thumbSmallHeight || item.thumbHeight) + '" alt="' + esc(item.title) + '" loading="lazy" decoding="async"><div><p class="eyebrow">' + esc(item.style) + ' · ' + esc(item.date) + '</p><h2>' + esc(item.title) + '</h2><p>' + esc(item.artist) + '</p>' + matchText + '<p class="search-blurb">' + esc(item.blurb) + '</p></div></a></article>';
     }).join('') : '<p>' + esc(noResults) + '</p>';
   };
 
-  fetch(indexUrl)
-    .then(response => response.json())
-    .then(payload => {
-      data = payload;
-      render();
-    })
-    .catch(() => { count.textContent = noResults; });
+  const loadIndex = () => {
+    if (indexRequest) return indexRequest;
+    indexRequest = fetch(indexUrl)
+      .then(response => response.json())
+      .then(payload => {
+        data = payload.map(prepareItem);
+        indexLoaded = true;
+        render();
+      })
+      .catch(() => {
+        indexRequest = null;
+        count.textContent = noResults;
+      });
+    return indexRequest;
+  };
+
+  const scheduleIndex = () => {
+    if (params.get('q') || styleFilter || dateFilter) {
+      loadIndex();
+    } else if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(loadIndex, { timeout: 1500 });
+    } else {
+      window.setTimeout(loadIndex, 250);
+    }
+  };
 
   form.addEventListener('submit', event => {
     event.preventDefault();
@@ -147,16 +179,17 @@
     page = 1;
     next.searchParams.delete('page');
     history.replaceState({}, '', next);
-    render();
+    if (indexLoaded) render(); else loadIndex();
   });
 
-  input.addEventListener('input', () => { page = 1; render(); });
+  input.addEventListener('input', () => { page = 1; if (indexLoaded) render(); else loadIndex(); });
   window.addEventListener('popstate', () => {
     const current = new URLSearchParams(location.search);
     input.value = current.get('q') || '';
     page = Number(current.get('page')) || 1;
-    render();
+    if (indexLoaded) render(); else loadIndex();
   });
+  scheduleIndex();
   pages?.addEventListener('click', event => {
     const control = event.target.closest('a[data-page]');
     if (!control || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
