@@ -1,0 +1,9 @@
+{
+  "name": "xing-daily-art-museum",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "art:publish": "node scripts/publish.mjs",
+    "art:build": "node scripts/publish.mjs --no-sync"
+  }
+}
