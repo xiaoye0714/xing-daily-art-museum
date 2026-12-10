@@ -227,6 +227,20 @@ for (const url of sitemapUrls) {
 }
 writeIfChanged('sitemap.xml', sitemap);
 
+// These entry points depend on the current date and must be uploaded even when
+// a previous local build already updated the working copy.
+for (const relativePath of [
+  'assets/search-zh.json',
+  'assets/search-en.json',
+  'zh/index.html',
+  'en/index.html',
+  'zh/archive/index.html',
+  'en/archive/index.html',
+  'sitemap.xml',
+]) {
+  changedFiles.add(relativePath);
+}
+
 for (const relativePath of ['package.json', 'scripts/publish.mjs', 'README.md']) {
   if (fs.existsSync(path.join(site, relativePath))) changedFiles.add(relativePath);
 }
