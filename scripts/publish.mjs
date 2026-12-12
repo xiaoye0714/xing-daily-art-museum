@@ -24,6 +24,15 @@ const sourceDir = path.join(vault, '网络素材', '每日20幅名画-' + date);
 const notePath = path.join(vault, '02 每日名画', date.slice(0, 4), date.slice(5, 7), '每日名画-' + date + '.md');
 const sources = JSON.parse(fs.readFileSync(path.join(sourceDir, 'sources.json'), 'utf8'));
 const note = fs.readFileSync(notePath, 'utf8');
+const heading = note.match(/^# 每日名画｜(\d{4}-\d\d-\d\d)｜([^\r\n]+)\r?$/m);
+const editionTitles = {
+  zh: heading?.[2].trim(),
+  en: note.split(/^## /m, 1)[0].match(/^\*\*英文主题\*\*[ \t　]+([^\r\n]+)\r?$/m)?.[1].trim(),
+};
+const placeholder = /^(?:\d{4}-\d\d-\d\d|今日名画$|每日名画$|当日主题$|(?:a )?daily visual study$)/i;
+if (heading?.[1] !== date || Object.values(editionTitles).some((title) => !title || placeholder.test(title))) {
+  throw new Error('Add the edition theme to the dated note heading and its English translation on a **英文主题** line.');
+}
 const blocks = [...note.matchAll(/^## (\d{2})｜([^\r\n]+)\r?\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)];
 
 if (sources.length !== 20 || blocks.length !== 20) {
@@ -120,14 +129,11 @@ for (const work of works) {
 }
 writeFile(assetPrefix + 'overview.jpg', fs.readFileSync(path.join(sourceDir, 'overview-' + date + '.jpg')));
 
-const topicZh = note.match(/^# 每日名画｜\d{4}-\d{2}-\d{2}｜(.+)$/m)?.[1]?.trim() ?? '今日名画';
-const editionTitleZh = `${date}｜${topicZh}`;
-const editionTitleEn = `${date} | A daily visual study`;
 const dailySuffix = `days/${date}/`;
 
 for (const language of ['zh', 'en']) {
   const isChinese = language === 'zh';
-  const editionTitle = isChinese ? editionTitleZh : editionTitleEn;
+  const editionTitle = editionTitles[language];
   const cards = [];
   const searchRows = [];
 
@@ -193,9 +199,9 @@ for (const language of ['zh', 'en']) {
     editionTitle,
     dailySuffix,
     `<section class="edition-hero"><div class="edition-hero__image"><img src="${base}/${assetPrefix}${works[0].metadata.local_file}" style="object-fit:contain" alt="${escapeHtml(isChinese ? works[0].title : works[0].metadata.title)}"></div>` +
-    `<div class="edition-hero__copy"><p class="eyebrow">${isChinese ? '大都会艺术博物馆开放资源' : 'The Met Open Access'}</p><h1>${escapeHtml(editionTitle)}</h1>` +
+    `<div class="edition-hero__copy"><p class="eyebrow">${isChinese ? '大都会艺术博物馆开放资源' : 'The Met Open Access'}</p><h1 class="edition-heading">${escapeHtml(editionTitle)}</h1>` +
     `<p class="standfirst">${isChinese ? '二十幅公共领域绘画，从构图、色彩、光影、笔触与历史语境逐幅观看。' : 'Twenty public-domain paintings, read through composition, colour, light, surface and historical context.'}</p>` +
-    `<p class="byline">${date} · 20 ${isChinese ? '幅' : 'works'}</p></div></section>` +
+    `<p class="byline"><time datetime="${date}">${date}</time> · 20 ${isChinese ? '幅' : 'works'}</p></div></section>` +
     `<section class="works-section works-section--plain"><div class="section-heading"><div><p class="eyebrow">${isChinese ? '本期观看' : 'This edition'}</p><h2>${isChinese ? '今日二十幅' : 'Twenty works'}</h2></div></div><div class="art-grid">${cards.join('')}</div></section>`,
     editionTitle
   ));
@@ -207,6 +213,8 @@ for (const language of ['zh', 'en']) {
   const latestBlock = `<p class="museum-shell latest-edition" data-rebuilt-edition="${date}"><strong>${isChinese ? '最新一期' : 'Latest edition'}</strong> <a href="${base}/${language}/${dailySuffix}">${escapeHtml(editionTitle)}</a></p>`;
   for (const entry of [`${language}/index.html`, `${language}/archive/index.html`]) {
     let html = fs.readFileSync(path.join(site, entry), 'utf8');
+    const latestDate = html.match(/data-rebuilt-edition="([^"]+)"/)?.[1];
+    if (latestDate && latestDate > date) continue;
     const markerPattern = new RegExp(`<p\\b[^>]*data-rebuilt-edition="[^"]+"[^>]*>[\\s\\S]*?<\\/p>`, 'g');
     html = html.replace(markerPattern, '');
     html = html.replace(/<main\b[^>]*>/, (tag) => tag + latestBlock);
@@ -241,7 +249,7 @@ for (const relativePath of [
   changedFiles.add(relativePath);
 }
 
-for (const relativePath of ['package.json', 'scripts/publish.mjs', 'README.md']) {
+for (const relativePath of ['package.json', 'scripts/publish.mjs', 'README.md', 'assets/site.css']) {
   if (fs.existsSync(path.join(site, relativePath))) changedFiles.add(relativePath);
 }
 
@@ -251,6 +259,8 @@ function validateGeneratedSite() {
   for (const language of ['zh', 'en']) {
     const dayPath = path.join(site, language, 'days', date, 'index.html');
     const dayHtml = fs.readFileSync(dayPath, 'utf8');
+    requireCheck(dayHtml.includes(`<h1 class="edition-heading">${escapeHtml(editionTitles[language])}</h1>`), `${language} day page missing edition theme`);
+    requireCheck(dayHtml.includes(`<time datetime="${date}">${date}</time>`), `${language} day page missing edition date`);
     requireCheck((dayHtml.match(/class="art-card"/g) ?? []).length === 20, `${language} day page does not contain 20 cards`);
     const searchRows = JSON.parse(fs.readFileSync(path.join(site, `assets/search-${language}.json`), 'utf8'));
     requireCheck(searchRows.filter((row) => row.date === date).length === 20, `${language} search index does not contain 20 works`);
@@ -268,8 +278,8 @@ function validateGeneratedSite() {
     }
     for (const entry of [`${language}/index.html`, `${language}/archive/index.html`]) {
       const html = fs.readFileSync(path.join(site, entry), 'utf8');
-      const markerCount = (html.match(new RegExp(`data-rebuilt-edition="${date}"`, 'g')) ?? []).length;
-      requireCheck(markerCount === 1, `${entry} has ${markerCount} latest-edition markers`);
+      const markers = [...html.matchAll(/data-rebuilt-edition="([^"]+)"/g)];
+      requireCheck(markers.length === 1 && markers[0][1] >= date, `${entry} has an invalid latest-edition marker`);
     }
   }
   const sitemapText = fs.readFileSync(path.join(site, 'sitemap.xml'), 'utf8');

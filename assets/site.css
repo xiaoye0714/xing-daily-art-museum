@@ -45,3 +45,11 @@
   content-visibility: auto;
   contain-intrinsic-size: auto 480px;
 }
+
+.edition-hero h1.edition-heading {
+  font-size: clamp(2.35rem, 5vw, 4.65rem);
+  line-height: 1.12;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}

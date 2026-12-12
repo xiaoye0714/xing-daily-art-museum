@@ -7,6 +7,8 @@
 
 ## 每日发布
 
+为每期选定一个能串起作品的策展主题。在 Obsidian 笔记首行写 `# 每日名画｜YYYY-MM-DD｜中文主题`，再另起一行写 `**英文主题** English edition theme`。网站的专题主标题、浏览器页签和专题入口显示对应语言的主题，日期和作品数量单独显示在主标题下方。
+
 ```powershell
 npm run art:publish -- --date=YYYY-MM-DD --vault="C:\Users\liyeye\Desktop\ai\obsidian\飞牛共享库\codex记忆\项目\艺术家成长"
 ```
