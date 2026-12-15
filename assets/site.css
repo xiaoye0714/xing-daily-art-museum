@@ -44,6 +44,8 @@
 .search-result:nth-child(n+9) {
   content-visibility: auto;
   contain-intrinsic-size: auto 480px;
+  contain-intrinsic-inline-size: 0;
+  contain-intrinsic-block-size: auto 480px;
 }
 
 .edition-hero h1.edition-heading {
@@ -52,4 +54,52 @@
   letter-spacing: -.025em;
   text-wrap: balance;
   overflow-wrap: anywhere;
+}
+
+/* Keep the changing daily theme readable on both desktop and narrow screens. */
+.hero__visual,
+.hero__copy {
+  min-width: 0;
+}
+.hero__caption h1,
+.hero__copy h2 {
+  max-width: 100%;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.hero__caption h1 {
+  letter-spacing: -.035em;
+}
+.hero__caption p:last-child,
+.standfirst,
+.section-heading > span {
+  text-wrap: pretty;
+}
+:lang(zh) .hero__caption h1 {
+  font-size: clamp(2.5rem, 5.4vw, 5.8rem);
+  line-height: 1.04;
+  letter-spacing: -.02em;
+}
+:lang(zh) .hero__copy h2 {
+  font-size: clamp(2.1rem, 3.2vw, 3.8rem);
+  line-height: 1.1;
+  letter-spacing: -.025em;
+}
+@media (max-width: 900px) {
+  .hero,
+  .hero__visual,
+  .hero__copy {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .hero__caption h1 {
+    font-size: clamp(2.2rem, 7vw, 3.4rem);
+    line-height: 1.04;
+    letter-spacing: -.025em;
+  }
+  :lang(zh) .hero__copy h2 {
+    font-size: clamp(2.1rem, 8vw, 3.2rem);
+    line-height: 1.1;
+  }
 }
