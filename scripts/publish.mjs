@@ -121,15 +121,18 @@ function firstSentenceFromNote(noteText) {
   const lines = opening
     .split(/\r?\n/)
     .map((line) => line.trim())
-    .filter((line) => line && !line.startsWith('#') && !line.startsWith('**英文主题**') && !line.startsWith('!['));
+    .filter((line) => line && !line.startsWith('#') && !line.startsWith('**英文主题**') && !line.startsWith('**英文导语**') && !line.startsWith('!['));
   const paragraph = lines.join(' ').trim();
   if (!paragraph || paragraph.startsWith('作品元数据')) return '';
   return paragraph.split(/[。！？]/)[0].trim();
 }
 
+const englishLead = note
+  .split(/^## /m, 1)[0]
+  .match(/^\*\*英文导语\*\*[ \t　]+([^\r\n]+)\r?$/m)?.[1].trim();
 const currentTaglines = {
   zh: editionTaglines[date]?.zh ?? (firstSentenceFromNote(note) || genericTaglines.zh),
-  en: editionTaglines[date]?.en ?? genericTaglines.en,
+  en: editionTaglines[date]?.en ?? (englishLead || genericTaglines.en),
 };
 
 function archiveRowsFromHtml(html) {
