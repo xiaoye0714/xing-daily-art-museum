@@ -811,6 +811,27 @@ for (const url of sitemapUrls) {
   }
 }
 writeIfChanged('sitemap.xml', sitemap);
+const sitemapEntries = [...sitemap.matchAll(/<url><loc>([^<]+)<\/loc><\/url>/g)].map((match) => match[0]);
+for (const language of ['zh', 'en']) {
+  const languageEntries = sitemapEntries.filter((entry) => entry.includes(`/${language}/`));
+  const languageSitemap = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...languageEntries.map((entry) => `  ${entry}`),
+    '</urlset>',
+    '',
+  ].join('\n');
+  writeIfChanged(`${language}/sitemap.xml`, languageSitemap);
+}
+const robotsText = [
+  'User-agent: *',
+  'Allow: /',
+  `Sitemap: ${siteOrigin}${base}/sitemap.xml`,
+  `Sitemap: ${siteOrigin}${base}/zh/sitemap.xml`,
+  `Sitemap: ${siteOrigin}${base}/en/sitemap.xml`,
+  '',
+].join('\n');
+writeIfChanged('robots.txt', robotsText);
 applySiteMetadata();
 
 // These entry points depend on the current date and must be uploaded even when
@@ -824,6 +845,9 @@ for (const relativePath of [
   'zh/archive/index.html',
   'en/archive/index.html',
   'sitemap.xml',
+  'zh/sitemap.xml',
+  'en/sitemap.xml',
+  'robots.txt',
 ]) {
   changedFiles.add(relativePath);
 }
@@ -894,6 +918,20 @@ function validateGeneratedSite() {
   }
   const sitemapText = fs.readFileSync(path.join(site, 'sitemap.xml'), 'utf8');
   requireCheck((sitemapText.match(new RegExp(`/artworks/art-${date}-\\d{2}/`, 'g')) ?? []).length >= 40, 'sitemap does not contain both language versions of all 20 works');
+  const allSitemapEntries = [...sitemapText.matchAll(/<url><loc>([^<]+)<\/loc><\/url>/g)].map((match) => match[0]);
+  for (const language of ['zh', 'en']) {
+    const expectedEntries = allSitemapEntries.filter((entry) => entry.includes(`/${language}/`));
+    const languageSitemapText = fs.readFileSync(path.join(site, language, 'sitemap.xml'), 'utf8');
+    const actualEntries = [...languageSitemapText.matchAll(/<url><loc>([^<]+)<\/loc><\/url>/g)].map((match) => match[0]);
+    requireCheck(actualEntries.length === expectedEntries.length, `${language}/sitemap.xml count does not match the main sitemap`);
+    requireCheck(actualEntries.every((entry) => entry.includes(`/${language}/`)), `${language}/sitemap.xml contains another language`);
+    requireCheck(expectedEntries.every((entry) => actualEntries.includes(entry)), `${language}/sitemap.xml does not cover every ${language} URL`);
+    requireCheck(languageSitemapText.includes(`/days/${date}/`), `${language}/sitemap.xml is missing today's edition`);
+  }
+  const robotsText = fs.readFileSync(path.join(site, 'robots.txt'), 'utf8');
+  for (const sitemapUrl of ['sitemap.xml', 'zh/sitemap.xml', 'en/sitemap.xml']) {
+    requireCheck(robotsText.includes(`${base}/${sitemapUrl}`), `robots.txt does not advertise ${sitemapUrl}`);
+  }
   if (failures.length) throw new Error('Generated site validation failed:\n- ' + failures.join('\n- '));
 }
 
