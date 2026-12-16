@@ -103,3 +103,36 @@
     line-height: 1.1;
   }
 }
+
+/* Brand promise and editorial purpose, kept as an open band between the daily works and archive. */
+.mission-band {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: start;
+  padding-block: 78px 44px;
+  border-top: 1px solid var(--line);
+}
+.mission-band h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3.4vw, 3.8rem);
+  line-height: 1.12;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+.mission-band p:last-child {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: clamp(1.08rem, 1.45vw, 1.35rem);
+  line-height: 1.9;
+  text-wrap: pretty;
+}
+@media (max-width: 900px) {
+  .mission-band {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding-block: 60px 28px;
+  }
+}

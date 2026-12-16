@@ -43,6 +43,406 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[char]);
 
+const siteOrigin = 'https://xiaoye0714.github.io';
+const defaultOgImage = `${siteOrigin}${base}/assets/museum/${date}/rebuild/${sources[0].local_file}`;
+const seoBrands = {
+  zh: {
+    lang: 'zh-CN',
+    locale: 'zh_CN',
+    alternateLocale: 'en_US',
+    organizationName: '小野的艺术馆 · 性·每日美术馆',
+    siteName: '小野的艺术馆｜性·每日美术馆',
+    alternateName: ['小野的艺术馆', '性·每日美术馆', '小野每日美术馆', 'Xiao Ye’s Art Museum'],
+    homeUrl: `${siteOrigin}${base}/zh/`,
+    homeTitle: '小野的艺术馆｜性·每日美术馆：每天20幅名画，提高审美、看懂艺术',
+    homeDescription: '小野的艺术馆·性·每日美术馆，每天免费开放 20 幅公共领域艺术名画。用构图、色彩、光影、故事与历史做 20 项细读，把艺术赏析变成每天都能坚持的审美训练，帮你提高审美、练出自己的艺术眼光。',
+    homeKeywords: '美术馆,艺术,审美,提高审美,小野的艺术馆,性每日美术馆,每日名画,世界名画,艺术赏析,审美训练',
+    archiveTitle: (editionCount) => `艺术档案馆｜每天20幅名画，提高审美、读懂艺术史｜小野的艺术馆`,
+    archiveDescription: (editionCount) => `小野的艺术馆·性·每日美术馆已收录 ${editionCount} 期、${editionCount * 20} 幅公共领域艺术名画。按日期和主题逛展，从构图、色彩、光影、故事到历史逐幅细读，在每天的艺术赏析中提高审美，建立自己的艺术眼光。`,
+    archiveLede: (editionCount) => `已收录 ${editionCount} 期、${editionCount * 20} 幅名画。每一期用 20 幅公共领域艺术名画与 20 项细读，把艺术史变成每天都能进入的审美训练；慢慢看，审美会提高，艺术也会离你更近。`,
+    archiveKeywords: '艺术档案馆,名画赏析,艺术史,美术馆,艺术,审美,提高审美,小野的艺术馆,审美训练',
+    searchTitle: '艺术搜索｜找艺术家、名画风格，也找提高审美的灵感｜小野的艺术馆',
+    searchDescription: '在小野的艺术馆·性·每日美术馆搜索世界名画。按作品标题、艺术家、艺术风格、日期与画面内容查找，每次结果都带你进入 20 项艺术赏析和背后的故事，让提高审美从找到下一幅喜欢的画开始。',
+    searchLede: '想找某位画家、某种艺术风格，或一幅记得画面却叫不出名字的名画？输入关键词，从画作、艺术家与审美线索开始，把艺术赏析变成一场随时可以进入的探索。',
+    searchKeywords: '艺术搜索,名画搜索,艺术家,艺术风格,名画赏析,美术馆,审美,提高审美,小野的艺术馆',
+    dayTitle: (theme) => `${theme}｜20幅艺术名画细读·提高审美｜小野的艺术馆`,
+    dayDescription: (theme, tagline) => `${theme}${tagline ? `——${tagline}` : ''}。小野的艺术馆·性·每日美术馆本期细读 20 幅公共领域艺术名画，用构图、色彩、光影与故事带你提高审美，附 20 项艺术赏析、画面故事和创作启发。`,
+    artworkTitle: (title, artist) => `${title}｜${artist ? `${artist}｜` : ''}20项艺术赏析·提高审美｜小野的艺术馆`,
+    artworkDescription: (title, artist, dateLabel) => `${title}${artist ? `，${artist}` : ''}${dateLabel ? `，${dateLabel}` : ''}。小野的艺术馆·性·每日美术馆用 20 项艺术赏析，从构图、色彩、光影与画面故事带你提高审美，真正看懂这幅世界名画。`,
+    logoAlt: '小野的艺术馆｜性·每日美术馆',
+  },
+  en: {
+    lang: 'en',
+    locale: 'en_US',
+    alternateLocale: 'zh_CN',
+    organizationName: 'Xiao Ye’s Art Museum · Xing Daily Art Museum',
+    siteName: 'Xiao Ye’s Art Museum · Xing Daily Art Museum',
+    alternateName: ['Xiao Ye’s Art Museum', 'Xing Daily Art Museum', '小野的艺术馆', '性·每日美术馆'],
+    homeUrl: `${siteOrigin}${base}/en/`,
+    homeTitle: 'Xiao Ye’s Art Museum｜20 Masterpieces a Day, Art & Aesthetic Insight',
+    homeDescription: 'Xiao Ye’s Art Museum · Xing Daily Art Museum opens twenty public-domain masterpieces for free every day. Read composition, colour, light, story and history through 20 close-looking prompts, and turn art appreciation into a daily practice that sharpens your aesthetic eye.',
+    homeKeywords: 'art museum,aesthetic,art appreciation,visual literacy,daily art,masterpieces,Xiao Ye Art Museum,小野的艺术馆',
+    archiveTitle: (editionCount) => `Art Archive｜${editionCount * 20} Masterpieces to Sharpen Your Aesthetic Eye｜Xiao Ye’s Art Museum`,
+    archiveDescription: (editionCount) => `Browse ${editionCount} editions and ${editionCount * 20} public-domain masterpieces at Xiao Ye’s Art Museum. Move through artists, periods and curatorial themes, with twenty close-looking prompts in every edition to sharpen your aesthetic eye.`,
+    archiveLede: (editionCount) => `${editionCount} editions, ${editionCount * 20} public-domain artworks. Each edition pairs twenty masterpieces with twenty ways of looking, so art history becomes a daily practice in aesthetic attention.`,
+    archiveKeywords: 'art archive,art history,art appreciation,aesthetic,visual literacy,art museum,Xiao Ye Art Museum,小野的艺术馆',
+    searchTitle: 'Search Masterpieces｜Artists, Styles & Aesthetic Insight｜Xiao Ye’s Art Museum',
+    searchDescription: 'Search the collection at Xiao Ye’s Art Museum by artwork, artist, style, date or visual detail. Find a painting you remember, discover a new favourite and turn looking at art into a daily aesthetic practice.',
+    searchLede: 'Looking for an artist, a style, or a painting whose image stays with you? Search by title, maker, date, colour or visual detail and step into the collection.',
+    searchKeywords: 'art search,painting search,artists,art styles,art appreciation,aesthetic,art museum,Xiao Ye Art Museum',
+    dayTitle: (theme) => `${theme}｜20 Masterpieces, 20-Part Visual Readings｜Xiao Ye’s Art Museum`,
+    dayDescription: (theme, tagline) => `${theme}${tagline ? ` — ${tagline}` : ''}. Explore twenty public-domain masterpieces with museum metadata, a twenty-part visual close reading in Chinese and a free bilingual museum experience designed to sharpen your aesthetic eye.`,
+    artworkTitle: (title, artist) => `${title}${artist ? ` by ${artist}` : ''}｜Xiao Ye’s Art Museum`,
+    artworkDescription: (title, artist, dateLabel) => `${title}${artist ? ` by ${artist}` : ''}${dateLabel ? `, ${dateLabel}` : ''}. Explore this public-domain artwork with museum metadata and the complete twenty-part visual reading in the Chinese edition at Xiao Ye’s Art Museum.`,
+    logoAlt: 'Xiao Ye’s Art Museum · Xing Daily Art Museum',
+  },
+};
+
+function decodeHtml(value) {
+  return String(value ?? '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(Number.parseInt(code, 16)));
+}
+
+function stripHtml(value) {
+  return decodeHtml(String(value ?? '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+}
+
+function firstImageInHtml(html) {
+  const src = html.match(/<img\b[^>]*\bsrc="([^"]+)"/i)?.[1];
+  if (!src) return defaultOgImage;
+  if (/^https?:\/\//i.test(src)) return src;
+  return `${siteOrigin}${src.startsWith('/') ? src : `/${src}`}`;
+}
+
+function compactSentence(value) {
+  return String(value ?? '').trim().replace(/[。.!！]+$/u, '');
+}
+
+function seoForPage(language, relativePath, html, editionCount) {
+  const config = seoBrands[language];
+  const editionTotal = editionCount * 20;
+  const canonicalFor = (pathValue) => `${siteOrigin}${base}/${pathValue}`;
+  const oldDescription = decodeHtml(html.match(/<meta name="description" content="([^"]*)"/i)?.[1] ?? '');
+  let title = config.homeTitle;
+  let description = config.homeDescription;
+  let keywords = config.homeKeywords;
+  let pageType = 'WebPage';
+  let ogType = 'website';
+  let canonical = config.homeUrl;
+  let image = defaultOgImage;
+  let pageNode = {};
+
+  if (relativePath === `${language}/index.html`) {
+    pageNode = {
+      '@type': 'WebPage',
+      '@id': `${config.homeUrl}#webpage`,
+      url: config.homeUrl,
+      name: config.homeTitle,
+      description: config.homeDescription,
+      isPartOf: { '@id': `${config.homeUrl}#website` },
+      about: { '@id': `${siteOrigin}${base}/#organization` },
+      inLanguage: config.lang,
+      primaryImageOfPage: { '@type': 'ImageObject', url: image },
+    };
+  } else if (relativePath === `${language}/archive/index.html`) {
+    title = config.archiveTitle(editionCount);
+    description = config.archiveDescription(editionCount);
+    keywords = config.archiveKeywords;
+    pageType = 'CollectionPage';
+    canonical = canonicalFor(`${language}/archive/`);
+    const items = [...html.matchAll(/<a class="edition-row" href="([^"]+)">[\s\S]*?<strong>([\s\S]*?)<\/strong>/g)]
+      .map((match, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        url: match[1].startsWith('http') ? match[1] : `${siteOrigin}${match[1]}`,
+        name: stripHtml(match[2]),
+      }));
+    pageNode = {
+      '@type': 'CollectionPage',
+      '@id': `${canonical}#webpage`,
+      url: canonical,
+      name: title,
+      description,
+      isPartOf: { '@id': `${config.homeUrl}#website` },
+      inLanguage: config.lang,
+      mainEntity: { '@type': 'ItemList', numberOfItems: items.length, itemListElement: items },
+    };
+  } else if (relativePath === `${language}/search/index.html`) {
+    title = config.searchTitle;
+    description = config.searchDescription;
+    keywords = config.searchKeywords;
+    pageType = 'SearchResultsPage';
+    canonical = canonicalFor(`${language}/search/`);
+    pageNode = {
+      '@type': 'SearchResultsPage',
+      '@id': `${canonical}#webpage`,
+      url: canonical,
+      name: title,
+      description,
+      isPartOf: { '@id': `${config.homeUrl}#website` },
+      inLanguage: config.lang,
+      about: { '@type': 'Thing', name: language === 'zh' ? '艺术赏析与世界名画' : 'Art appreciation and masterpieces' },
+    };
+  } else {
+    const dayMatch = relativePath.match(new RegExp(`^${language}/days/(\\d{4}-\\d{2}-\\d{2})/index\\.html$`));
+    const artworkMatch = relativePath.match(new RegExp(`^${language}/artworks/([^/]+)/index\\.html$`));
+    if (dayMatch) {
+      const editionDate = dayMatch[1];
+      const theme = stripHtml(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? '') || editionTitles[language];
+      let tagline = '';
+      if (editionDate === date) tagline = currentTaglines[language];
+      else if (editionTaglines[editionDate]?.[language]) tagline = editionTaglines[editionDate][language];
+      else if (language === 'zh' && oldDescription && oldDescription !== theme && !oldDescription.includes('小野的艺术馆') && !oldDescription.startsWith('二十幅')) tagline = oldDescription;
+      else if (language === 'en' && oldDescription && oldDescription !== theme && !oldDescription.includes('Explore twenty public-domain') && !oldDescription.startsWith('Twenty public-domain')) tagline = oldDescription;
+      tagline = compactSentence(tagline);
+      title = config.dayTitle(theme);
+      description = config.dayDescription(theme, tagline);
+      keywords = language === 'zh'
+        ? `${theme},每日名画,世界名画,艺术赏析,审美,提高审美,美术馆,小野的艺术馆`
+        : `${theme},daily art,masterpieces,art appreciation,aesthetic,art museum,Xiao Ye Art Museum`;
+      ogType = 'article';
+      canonical = canonicalFor(`${language}/days/${editionDate}/`);
+      image = firstImageInHtml(html);
+      const artworkLinks = [...new Set([...html.matchAll(new RegExp(`href="(${base}/${language}/artworks/art-${editionDate}-\\d{2}/)"`, 'g'))].map((match) => match[1]))];
+      pageNode = {
+        '@type': 'Article',
+        '@id': `${canonical}#article`,
+        headline: theme,
+        name: title,
+        description,
+        image: [image],
+        datePublished: editionDate,
+        dateModified: editionDate,
+        inLanguage: config.lang,
+        mainEntityOfPage: { '@id': `${canonical}#webpage` },
+        author: { '@id': `${siteOrigin}${base}/#organization` },
+        publisher: { '@id': `${siteOrigin}${base}/#organization` },
+        isPartOf: { '@id': `${config.homeUrl}#website` },
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: artworkLinks.length,
+          itemListElement: artworkLinks.map((link, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            url: `${siteOrigin}${link}`,
+          })),
+        },
+      };
+    } else if (artworkMatch) {
+      const artworkId = artworkMatch[1];
+      const artTitle = stripHtml(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? '');
+      const artist = stripHtml(html.match(/<p class="artwork-artist">([\s\S]*?)<\/p>/i)?.[1] ?? '');
+      const dateLabel = stripHtml(html.match(/<p class="artwork-style">([\s\S]*?)<\/p>/i)?.[1] ?? '');
+      title = config.artworkTitle(artTitle, artist);
+      description = config.artworkDescription(artTitle, artist, dateLabel);
+      keywords = language === 'zh'
+        ? `${artTitle},${artist},名画赏析,艺术赏析,艺术,审美,提高审美,小野的艺术馆`
+        : `${artTitle},${artist},art appreciation,aesthetic,visual art,masterpieces,Xiao Ye Art Museum`;
+      pageType = 'VisualArtwork';
+      ogType = 'article';
+      canonical = canonicalFor(`${language}/artworks/${artworkId}/`);
+      image = firstImageInHtml(html);
+      const artworkDay = artworkId.match(/^art-(\d{4}-\d{2}-\d{2})-/)?.[1];
+      pageNode = {
+        '@type': 'VisualArtwork',
+        '@id': `${canonical}#artwork`,
+        url: canonical,
+        name: artTitle,
+        description,
+        image,
+        inLanguage: config.lang,
+        creator: artist ? { '@type': 'Person', name: artist } : undefined,
+        dateCreated: dateLabel.split('·')[0].trim() || undefined,
+        artform: 'Painting',
+        license: 'https://creativecommons.org/publicdomain/mark/1.0/',
+        isPartOf: artworkDay ? { '@id': `${siteOrigin}${base}/${language}/days/${artworkDay}/#article` } : undefined,
+        mainEntityOfPage: { '@id': `${canonical}#webpage` },
+        publisher: { '@id': `${siteOrigin}${base}/#organization` },
+      };
+    }
+  }
+
+  const alternateUrl = language === 'zh'
+    ? canonical.replace(`${base}/zh/`, `${base}/en/`)
+    : canonical.replace(`${base}/en/`, `${base}/zh/`);
+  const organizationId = `${siteOrigin}${base}/#organization`;
+  const websiteId = `${config.homeUrl}#website`;
+  const graph = [
+    {
+      '@type': 'Organization',
+      '@id': organizationId,
+      name: config.organizationName,
+      alternateName: seoBrands.zh.alternateName,
+      url: seoBrands.zh.homeUrl,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${siteOrigin}${base}/assets/favicon.svg`,
+      },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': websiteId,
+      url: config.homeUrl,
+      name: config.siteName,
+      alternateName: config.alternateName,
+      description: config.homeDescription,
+      inLanguage: config.lang,
+      publisher: { '@id': organizationId },
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${config.homeUrl}search/?q={search_term_string}`,
+        'query-input': 'required name=search_term_string',
+      },
+    },
+    pageNode,
+  ];
+  return {
+    title,
+    description,
+    keywords,
+    canonical,
+    alternateUrl,
+    language,
+    config,
+    ogType,
+    image,
+    jsonLd: { '@context': 'https://schema.org', '@graph': graph },
+  };
+}
+
+function renderSeoHead(seo) {
+  const { config } = seo;
+  const ld = JSON.stringify(seo.jsonLd).replace(/</g, '\\u003c');
+  return [
+    `<title>${escapeHtml(seo.title)}</title>`,
+    `<meta name="description" content="${escapeHtml(seo.description)}">`,
+    `<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">`,
+    `<meta name="googlebot" content="index,follow,max-image-preview:large,max-snippet:-1">`,
+    `<meta name="author" content="${escapeHtml(config.organizationName)}">`,
+    `<meta name="keywords" content="${escapeHtml(seo.keywords)}">`,
+    `<link rel="canonical" href="${escapeHtml(seo.canonical)}">`,
+    `<link rel="alternate" hreflang="${config.lang}" href="${escapeHtml(seo.canonical)}">`,
+    `<link rel="alternate" hreflang="${seo.language === 'zh' ? 'en' : 'zh-CN'}" href="${escapeHtml(seo.alternateUrl)}">`,
+    `<link rel="alternate" hreflang="x-default" href="${escapeHtml(seo.language === 'zh' ? seo.canonical : seo.alternateUrl)}">`,
+    `<meta property="og:type" content="${seo.ogType}">`,
+    `<meta property="og:site_name" content="${escapeHtml(config.siteName)}">`,
+    `<meta property="og:locale" content="${config.locale}">`,
+    `<meta property="og:locale:alternate" content="${config.alternateLocale}">`,
+    `<meta property="og:title" content="${escapeHtml(seo.title)}">`,
+    `<meta property="og:description" content="${escapeHtml(seo.description)}">`,
+    `<meta property="og:url" content="${escapeHtml(seo.canonical)}">`,
+    `<meta property="og:image" content="${escapeHtml(seo.image)}">`,
+    `<meta property="og:image:alt" content="${escapeHtml(config.logoAlt)}">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+    `<meta name="twitter:title" content="${escapeHtml(seo.title)}">`,
+    `<meta name="twitter:description" content="${escapeHtml(seo.description)}">`,
+    `<meta name="twitter:image" content="${escapeHtml(seo.image)}">`,
+    `<script type="application/ld+json">${ld}</script>`,
+  ].join('\n  ');
+}
+
+function replaceSeoHead(html, seo) {
+  let updated = html
+    .replace(/[ \t]*<title>[\s\S]*?<\/title>\s*/i, '')
+    .replace(/[ \t]*<meta\s+(?:name|property)="(?:description|robots|googlebot|author|keywords|og:[^"]+|twitter:[^"]+)"[^>]*>\s*/gi, '')
+    .replace(/[ \t]*<link\s+rel="(?:canonical|alternate)"[^>]*>\s*/gi, '')
+    .replace(/[ \t]*<script\s+type="application\/ld\+json">[\s\S]*?<\/script>\s*/gi, '');
+  updated = updated.replace('</head>', () => `  ${renderSeoHead(seo)}\n</head>`);
+  return updated;
+}
+
+function missionSectionHtml(language) {
+  if (language === 'zh') {
+    return `<section class="museum-shell mission-band" aria-labelledby="museum-mission-title">
+      <div><p class="eyebrow">为什么建这座美术馆</p><h2 id="museum-mission-title">让艺术不再遥远，让审美成为每天都能练习的事。</h2></div>
+      <p>小野的艺术馆 · 性·每日美术馆源于一个简单的愿望：把世界名画从展柜和教科书里请出来，放到每天的生活里。每天免费开放 20 幅公共领域名画，不要求你先懂术语，只陪你从构图、色彩、光影、线条、故事与历史一层层看进去。看得多了，审美会提高，艺术也会从“高冷”变成你观察世界、表达自己、继续创作的底气。</p>
+    </section>`;
+  }
+  return `<section class="museum-shell mission-band" aria-labelledby="museum-mission-title">
+      <div><p class="eyebrow">Why this museum exists</p><h2 id="museum-mission-title">Art need not feel distant. Aesthetic insight can be practiced every day.</h2></div>
+      <p>Xiao Ye’s Art Museum · Xing Daily Art Museum began with a simple wish: bring great art out of glass cases and textbooks and into everyday life. Twenty public-domain masterpieces open here for free each day. You do not need jargon first. We look together at composition, colour, light, line, story and history until art stops feeling remote and begins to sharpen the way you see, feel and create.</p>
+    </section>`;
+}
+
+function applyVisibleSeoCopy(language, relativePath, html, editionCount) {
+  const config = seoBrands[language];
+  let updated = html;
+  if (relativePath === `${language}/index.html`) {
+    const mission = missionSectionHtml(language);
+    const missionPattern = /<section class="museum-shell mission-band"[\s\S]*?<\/section>\s*/;
+    if (missionPattern.test(updated)) updated = updated.replace(missionPattern, () => `${mission}\n    `);
+    else updated = updated.replace(/(<section class="museum-shell archive-preview">)/, (_, tag) => `${mission}\n    ${tag}`);
+  } else if (relativePath === `${language}/archive/index.html`) {
+    updated = updated.replace(/(<section class="museum-shell archive-head">[\s\S]*?<p class="standfirst">)[\s\S]*?(<\/p>)/, (_, before, after) => `${before}${escapeHtml(config.archiveLede(editionCount))}${after}`);
+  } else if (relativePath === `${language}/search/index.html`) {
+    updated = updated.replace(/(<section class="museum-shell search-head">[\s\S]*?<p class="standfirst">)[\s\S]*?(<\/p>)/, (_, before, after) => `${before}${escapeHtml(config.searchLede)}${after}`);
+  }
+  return updated;
+}
+
+function walkHtmlFiles(relativeDir) {
+  const root = path.join(site, relativeDir);
+  if (!fs.existsSync(root)) return [];
+  const output = [];
+  for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+    const relative = `${relativeDir}/${entry.name}`;
+    if (entry.isDirectory()) output.push(...walkHtmlFiles(relative));
+    else if (entry.name === 'index.html') output.push(relative);
+  }
+  return output;
+}
+
+function applySiteMetadata() {
+  const seoVersion = '2026-12-16-keywords-v1';
+  const seoMarker = 'seo-meta-version.json';
+  const seoMarkerPath = path.join(site, seoMarker);
+  const existingMarker = fs.existsSync(seoMarkerPath) ? JSON.parse(fs.readFileSync(seoMarkerPath, 'utf8')) : null;
+  const needsFullSync = existingMarker?.version !== seoVersion;
+  const editionCount = fs.readdirSync(path.join(site, 'zh', 'days'), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && /^\d{4}-\d{2}-\d{2}$/.test(entry.name)).length;
+  const relativePaths = ['index.html', ...walkHtmlFiles('zh'), ...walkHtmlFiles('en')];
+  let changed = 0;
+  for (const relativePath of relativePaths) {
+    const fullPath = path.join(site, relativePath);
+    const before = fs.readFileSync(fullPath, 'utf8');
+    const language = relativePath.startsWith('en/') ? 'en' : 'zh';
+    let html = relativePath === 'index.html' ? before : applyVisibleSeoCopy(language, relativePath, before, editionCount);
+    let seo;
+    if (relativePath === 'index.html') {
+      const config = seoBrands.zh;
+      seo = seoForPage('zh', 'zh/index.html', html, editionCount);
+      seo.title = config.homeTitle;
+      seo.description = config.homeDescription;
+      seo.canonical = config.homeUrl;
+      seo.alternateUrl = seoBrands.en.homeUrl;
+      seo.jsonLd['@graph'][2] = {
+        '@type': 'WebPage',
+        '@id': `${config.homeUrl}#webpage`,
+        url: config.homeUrl,
+        name: seo.title,
+        description: seo.description,
+        isPartOf: { '@id': `${config.homeUrl}#website` },
+        inLanguage: config.lang,
+      };
+    } else {
+      seo = seoForPage(language, relativePath, html, editionCount);
+    }
+    const after = replaceSeoHead(html, seo);
+    if (after !== before) changed += 1;
+    writeIfChanged(relativePath, after);
+    if (needsFullSync) changedFiles.add(relativePath);
+  }
+  writeIfChanged(seoMarker, JSON.stringify({ version: seoVersion, pages: relativePaths.length }, null, 2) + '\n');
+  console.log(`SEO metadata updated on ${changed} HTML pages (${relativePaths.length} checked)`);
+}
+
 const changedFiles = new Set();
 
 function writeFile(relativePath, content) {
@@ -411,10 +811,12 @@ for (const url of sitemapUrls) {
   }
 }
 writeIfChanged('sitemap.xml', sitemap);
+applySiteMetadata();
 
 // These entry points depend on the current date and must be uploaded even when
 // a previous local build already updated the working copy.
 for (const relativePath of [
+  'index.html',
   'assets/search-zh.json',
   'assets/search-en.json',
   'zh/index.html',
