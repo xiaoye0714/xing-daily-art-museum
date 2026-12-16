@@ -800,16 +800,22 @@ for (const language of ['zh', 'en']) {
 }
 
 const sitemapPath = path.join(site, 'sitemap.xml');
-let sitemap = fs.readFileSync(sitemapPath, 'utf8');
+const existingSitemap = fs.readFileSync(sitemapPath, 'utf8');
 const sitemapUrls = [
-  `${base}/zh/days/${date}/`, `${base}/en/days/${date}/`,
-  ...works.flatMap((work) => [`${base}/zh/artworks/${work.id}/`, `${base}/en/artworks/${work.id}/`]),
+  `${siteOrigin}${base}/zh/days/${date}/`, `${siteOrigin}${base}/en/days/${date}/`,
+  ...works.flatMap((work) => [`${siteOrigin}${base}/zh/artworks/${work.id}/`, `${siteOrigin}${base}/en/artworks/${work.id}/`]),
 ];
-for (const url of sitemapUrls) {
-  if (!sitemap.includes(`<loc>${url}</loc>`)) {
-    sitemap = sitemap.replace('</urlset>', `  <url><loc>${url}</loc></url>\n</urlset>`);
-  }
-}
+const existingSitemapUrls = [...existingSitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
+  .map((match) => (match[1].startsWith('/') ? `${siteOrigin}${match[1]}` : match[1]))
+  .filter((url) => url.startsWith(`${siteOrigin}${base}/`));
+const combinedSitemapUrls = [...new Set([...existingSitemapUrls, ...sitemapUrls])];
+const sitemap = [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ...combinedSitemapUrls.map((url) => `  <url><loc>${url}</loc></url>`),
+  '</urlset>',
+  '',
+].join('\n');
 writeIfChanged('sitemap.xml', sitemap);
 const sitemapEntries = [...sitemap.matchAll(/<url><loc>([^<]+)<\/loc><\/url>/g)].map((match) => match[0]);
 for (const language of ['zh', 'en']) {
@@ -918,12 +924,17 @@ function validateGeneratedSite() {
   }
   const sitemapText = fs.readFileSync(path.join(site, 'sitemap.xml'), 'utf8');
   requireCheck((sitemapText.match(new RegExp(`/artworks/art-${date}-\\d{2}/`, 'g')) ?? []).length >= 40, 'sitemap does not contain both language versions of all 20 works');
-  const allSitemapEntries = [...sitemapText.matchAll(/<url><loc>([^<]+)<\/loc><\/url>/g)].map((match) => match[0]);
+  const allSitemapEntries = [...sitemapText.matchAll(/<url><loc>([^<]+)<\/loc><\/url>/g)];
+  const allSitemapUrls = allSitemapEntries.map((match) => match[1]);
+  requireCheck(allSitemapUrls.every((url) => url.startsWith(`${siteOrigin}${base}/`)), 'main sitemap contains a relative or off-site URL');
+  requireCheck(new Set(allSitemapUrls).size === allSitemapUrls.length, 'main sitemap contains duplicate URLs');
   for (const language of ['zh', 'en']) {
-    const expectedEntries = allSitemapEntries.filter((entry) => entry.includes(`/${language}/`));
+    const expectedEntries = allSitemapEntries.filter((match) => match[1].includes(`/${language}/`)).map((match) => match[0]);
     const languageSitemapText = fs.readFileSync(path.join(site, language, 'sitemap.xml'), 'utf8');
-    const actualEntries = [...languageSitemapText.matchAll(/<url><loc>([^<]+)<\/loc><\/url>/g)].map((match) => match[0]);
+    const actualMatches = [...languageSitemapText.matchAll(/<url><loc>([^<]+)<\/loc><\/url>/g)];
+    const actualEntries = actualMatches.map((match) => match[0]);
     requireCheck(actualEntries.length === expectedEntries.length, `${language}/sitemap.xml count does not match the main sitemap`);
+    requireCheck(actualMatches.every((match) => match[1].startsWith(`${siteOrigin}${base}/`)), `${language}/sitemap.xml contains a relative or off-site URL`);
     requireCheck(actualEntries.every((entry) => entry.includes(`/${language}/`)), `${language}/sitemap.xml contains another language`);
     requireCheck(expectedEntries.every((entry) => actualEntries.includes(entry)), `${language}/sitemap.xml does not cover every ${language} URL`);
     requireCheck(languageSitemapText.includes(`/days/${date}/`), `${language}/sitemap.xml is missing today's edition`);
