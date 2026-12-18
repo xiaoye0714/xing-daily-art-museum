@@ -130,7 +130,7 @@ function seoForPage(language, relativePath, html, editionCount) {
   const editionTotal = editionCount * 20;
   const canonicalFor = (pathValue) => `${siteOrigin}${base}/${pathValue}`;
   const oldDescription = decodeHtml(html.match(/<meta name="description" content="([^"]*)"/i)?.[1] ?? '');
-  let title = config.homeTitle;
+  let title = relativePath === language + "/index.html" ? config.homeTitle.split("｜")[0] + "｜" + editionTitles[language] + (language === "zh" ? "｜每日美术馆·20幅名画" : " | 20 Masterpieces a Day") : config.homeTitle;
   let description = config.homeDescription;
   let keywords = config.homeKeywords;
   let pageType = 'WebPage';
