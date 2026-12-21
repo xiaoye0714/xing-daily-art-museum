@@ -50,26 +50,26 @@ const seoBrands = {
     lang: 'zh-CN',
     locale: 'zh_CN',
     alternateLocale: 'en_US',
-    organizationName: '小野的艺术馆 · 性·每日美术馆',
-    siteName: '小野的艺术馆｜性·每日美术馆',
-    alternateName: ['小野的艺术馆', '性·每日美术馆', '小野每日美术馆', 'Xiao Ye’s Art Museum'],
+    organizationName: '每日审美提升 小野艺术馆',
+    siteName: '每日审美提升 小野艺术馆',
+    alternateName: ['小野艺术馆', '每日审美提升', '小野艺术馆', 'Xiao Ye’s Art Museum'],
     homeUrl: `${siteOrigin}${base}/zh/`,
-    homeTitle: '小野的艺术馆｜性·每日美术馆：每天20幅名画，提高审美、看懂艺术',
-    homeDescription: '小野的艺术馆·性·每日美术馆，每天免费开放 20 幅公共领域艺术名画。用构图、色彩、光影、故事与历史做 20 项细读，把艺术赏析变成每天都能坚持的审美训练，帮你提高审美、练出自己的艺术眼光。',
-    homeKeywords: '美术馆,艺术,审美,提高审美,小野的艺术馆,性每日美术馆,每日名画,世界名画,艺术赏析,审美训练',
-    archiveTitle: (editionCount) => `艺术档案馆｜每天20幅名画，提高审美、读懂艺术史｜小野的艺术馆`,
-    archiveDescription: (editionCount) => `小野的艺术馆·性·每日美术馆已收录 ${editionCount} 期、${editionCount * 20} 幅公共领域艺术名画。按日期和主题逛展，从构图、色彩、光影、故事到历史逐幅细读，在每天的艺术赏析中提高审美，建立自己的艺术眼光。`,
+    homeTitle: '每日审美提升 小野艺术馆',
+    homeDescription: '每日审美提升 小野艺术馆，每天免费开放 20 幅公共领域艺术名画。用构图、色彩、光影、故事与历史做 20 项细读，把艺术赏析变成每天都能坚持的审美训练，帮你提高审美、练出自己的艺术眼光。',
+    homeKeywords: '美术馆,艺术,审美,提高审美,每日审美提升 小野艺术馆,每日审美提升 小野艺术馆,每日名画,世界名画,艺术赏析,审美训练',
+    archiveTitle: (editionCount) => `每日审美提升 小野艺术馆`,
+    archiveDescription: (editionCount) => `每日审美提升 小野艺术馆已收录 ${editionCount} 期、${editionCount * 20} 幅公共领域艺术名画。按日期和主题逛展，从构图、色彩、光影、故事到历史逐幅细读，在每天的艺术赏析中提高审美，建立自己的艺术眼光。`,
     archiveLede: (editionCount) => `已收录 ${editionCount} 期、${editionCount * 20} 幅名画。每一期用 20 幅公共领域艺术名画与 20 项细读，把艺术史变成每天都能进入的审美训练；慢慢看，审美会提高，艺术也会离你更近。`,
-    archiveKeywords: '艺术档案馆,名画赏析,艺术史,美术馆,艺术,审美,提高审美,小野的艺术馆,审美训练',
-    searchTitle: '艺术搜索｜找艺术家、名画风格，也找提高审美的灵感｜小野的艺术馆',
-    searchDescription: '在小野的艺术馆·性·每日美术馆搜索世界名画。按作品标题、艺术家、艺术风格、日期与画面内容查找，每次结果都带你进入 20 项艺术赏析和背后的故事，让提高审美从找到下一幅喜欢的画开始。',
+    archiveKeywords: '艺术档案馆,名画赏析,艺术史,美术馆,艺术,审美,提高审美,每日审美提升 小野艺术馆,审美训练',
+    searchTitle: '艺术搜索｜找艺术家、名画风格，也找提高审美的灵感｜每日审美提升 小野艺术馆',
+    searchDescription: '在每日审美提升 小野艺术馆搜索世界名画。按作品标题、艺术家、艺术风格、日期与画面内容查找，每次结果都带你进入 20 项艺术赏析和背后的故事，让提高审美从找到下一幅喜欢的画开始。',
     searchLede: '想找某位画家、某种艺术风格，或一幅记得画面却叫不出名字的名画？输入关键词，从画作、艺术家与审美线索开始，把艺术赏析变成一场随时可以进入的探索。',
-    searchKeywords: '艺术搜索,名画搜索,艺术家,艺术风格,名画赏析,美术馆,审美,提高审美,小野的艺术馆',
-    dayTitle: (theme) => `${theme}｜20幅艺术名画细读·提高审美｜小野的艺术馆`,
-    dayDescription: (theme, tagline) => `${theme}${tagline ? `——${tagline}` : ''}。小野的艺术馆·性·每日美术馆本期细读 20 幅公共领域艺术名画，用构图、色彩、光影与故事带你提高审美，附 20 项艺术赏析、画面故事和创作启发。`,
-    artworkTitle: (title, artist) => `${title}｜${artist ? `${artist}｜` : ''}20项艺术赏析·提高审美｜小野的艺术馆`,
-    artworkDescription: (title, artist, dateLabel) => `${title}${artist ? `，${artist}` : ''}${dateLabel ? `，${dateLabel}` : ''}。小野的艺术馆·性·每日美术馆用 20 项艺术赏析，从构图、色彩、光影与画面故事带你提高审美，真正看懂这幅世界名画。`,
-    logoAlt: '小野的艺术馆｜性·每日美术馆',
+    searchKeywords: '艺术搜索,名画搜索,艺术家,艺术风格,名画赏析,美术馆,审美,提高审美,每日审美提升 小野艺术馆',
+    dayTitle: (theme) => `${theme}｜20幅艺术名画细读·提高审美｜每日审美提升 小野艺术馆`,
+    dayDescription: (theme, tagline) => `${theme}${tagline ? `——${tagline}` : ''}。每日审美提升 小野艺术馆本期细读 20 幅公共领域艺术名画，用构图、色彩、光影与故事带你提高审美，附 20 项艺术赏析、画面故事和创作启发。`,
+    artworkTitle: (title, artist) => `${title}｜${artist ? `${artist}｜` : ''}20项艺术赏析·提高审美｜每日审美提升 小野艺术馆`,
+    artworkDescription: (title, artist, dateLabel) => `${title}${artist ? `，${artist}` : ''}${dateLabel ? `，${dateLabel}` : ''}。每日审美提升 小野艺术馆用 20 项艺术赏析，从构图、色彩、光影与画面故事带你提高审美，真正看懂这幅世界名画。`,
+    logoAlt: '每日审美提升 小野艺术馆',
   },
   en: {
     lang: 'en',
@@ -77,15 +77,15 @@ const seoBrands = {
     alternateLocale: 'zh_CN',
     organizationName: 'Xiao Ye’s Art Museum · Xing Daily Art Museum',
     siteName: 'Xiao Ye’s Art Museum · Xing Daily Art Museum',
-    alternateName: ['Xiao Ye’s Art Museum', 'Xing Daily Art Museum', '小野的艺术馆', '性·每日美术馆'],
+    alternateName: ['Xiao Ye’s Art Museum', 'Xing Daily Art Museum', '小野艺术馆', '每日审美提升'],
     homeUrl: `${siteOrigin}${base}/en/`,
     homeTitle: 'Xiao Ye’s Art Museum｜20 Masterpieces a Day, Art & Aesthetic Insight',
     homeDescription: 'Xiao Ye’s Art Museum · Xing Daily Art Museum opens twenty public-domain masterpieces for free every day. Read composition, colour, light, story and history through 20 close-looking prompts, and turn art appreciation into a daily practice that sharpens your aesthetic eye.',
-    homeKeywords: 'art museum,aesthetic,art appreciation,visual literacy,daily art,masterpieces,Xiao Ye Art Museum,小野的艺术馆',
+    homeKeywords: 'art museum,aesthetic,art appreciation,visual literacy,daily art,masterpieces,Xiao Ye Art Museum,每日审美提升 小野艺术馆',
     archiveTitle: (editionCount) => `Art Archive｜${editionCount * 20} Masterpieces to Sharpen Your Aesthetic Eye｜Xiao Ye’s Art Museum`,
     archiveDescription: (editionCount) => `Browse ${editionCount} editions and ${editionCount * 20} public-domain masterpieces at Xiao Ye’s Art Museum. Move through artists, periods and curatorial themes, with twenty close-looking prompts in every edition to sharpen your aesthetic eye.`,
     archiveLede: (editionCount) => `${editionCount} editions, ${editionCount * 20} public-domain artworks. Each edition pairs twenty masterpieces with twenty ways of looking, so art history becomes a daily practice in aesthetic attention.`,
-    archiveKeywords: 'art archive,art history,art appreciation,aesthetic,visual literacy,art museum,Xiao Ye Art Museum,小野的艺术馆',
+    archiveKeywords: 'art archive,art history,art appreciation,aesthetic,visual literacy,art museum,Xiao Ye Art Museum,每日审美提升 小野艺术馆',
     searchTitle: 'Search Masterpieces｜Artists, Styles & Aesthetic Insight｜Xiao Ye’s Art Museum',
     searchDescription: 'Search the collection at Xiao Ye’s Art Museum by artwork, artist, style, date or visual detail. Find a painting you remember, discover a new favourite and turn looking at art into a daily aesthetic practice.',
     searchLede: 'Looking for an artist, a style, or a painting whose image stays with you? Search by title, maker, date, colour or visual detail and step into the collection.',
@@ -130,7 +130,7 @@ function seoForPage(language, relativePath, html, editionCount) {
   const editionTotal = editionCount * 20;
   const canonicalFor = (pathValue) => `${siteOrigin}${base}/${pathValue}`;
   const oldDescription = decodeHtml(html.match(/<meta name="description" content="([^"]*)"/i)?.[1] ?? '');
-  let title = relativePath === language + "/index.html" ? config.homeTitle.split("｜")[0] + "｜" + editionTitles[language] + (language === "zh" ? "｜每日美术馆·20幅名画" : " | 20 Masterpieces a Day") : config.homeTitle;
+  let title = relativePath === language + "/index.html" ? config.homeTitle.split("｜")[0] + "｜" + editionTitles[language] + (language === "zh" ? "｜20幅名画" : " | 20 Masterpieces a Day") : config.homeTitle;
   let description = config.homeDescription;
   let keywords = config.homeKeywords;
   let pageType = 'WebPage';
@@ -199,13 +199,13 @@ function seoForPage(language, relativePath, html, editionCount) {
       let tagline = '';
       if (editionDate === date) tagline = currentTaglines[language];
       else if (editionTaglines[editionDate]?.[language]) tagline = editionTaglines[editionDate][language];
-      else if (language === 'zh' && oldDescription && oldDescription !== theme && !oldDescription.includes('小野的艺术馆') && !oldDescription.startsWith('二十幅')) tagline = oldDescription;
+      else if (language === 'zh' && oldDescription && oldDescription !== theme && !oldDescription.includes('每日审美提升 小野艺术馆') && !oldDescription.startsWith('二十幅')) tagline = oldDescription;
       else if (language === 'en' && oldDescription && oldDescription !== theme && !oldDescription.includes('Explore twenty public-domain') && !oldDescription.startsWith('Twenty public-domain')) tagline = oldDescription;
       tagline = compactSentence(tagline);
       title = config.dayTitle(theme);
       description = config.dayDescription(theme, tagline);
       keywords = language === 'zh'
-        ? `${theme},每日名画,世界名画,艺术赏析,审美,提高审美,美术馆,小野的艺术馆`
+        ? `${theme},每日名画,世界名画,艺术赏析,审美,提高审美,美术馆,每日审美提升 小野艺术馆`
         : `${theme},daily art,masterpieces,art appreciation,aesthetic,art museum,Xiao Ye Art Museum`;
       ogType = 'article';
       canonical = canonicalFor(`${language}/days/${editionDate}/`);
@@ -243,7 +243,7 @@ function seoForPage(language, relativePath, html, editionCount) {
       title = config.artworkTitle(artTitle, artist);
       description = config.artworkDescription(artTitle, artist, dateLabel);
       keywords = language === 'zh'
-        ? `${artTitle},${artist},名画赏析,艺术赏析,艺术,审美,提高审美,小野的艺术馆`
+        ? `${artTitle},${artist},名画赏析,艺术赏析,艺术,审美,提高审美,每日审美提升 小野艺术馆`
         : `${artTitle},${artist},art appreciation,aesthetic,visual art,masterpieces,Xiao Ye Art Museum`;
       pageType = 'VisualArtwork';
       ogType = 'article';
@@ -362,7 +362,7 @@ function missionSectionHtml(language) {
   if (language === 'zh') {
     return `<section class="museum-shell mission-band" aria-labelledby="museum-mission-title">
       <div><p class="eyebrow">为什么建这座美术馆</p><h2 id="museum-mission-title">让艺术不再遥远，让审美成为每天都能练习的事。</h2></div>
-      <p>小野的艺术馆 · 性·每日美术馆源于一个简单的愿望：把世界名画从展柜和教科书里请出来，放到每天的生活里。每天免费开放 20 幅公共领域名画，不要求你先懂术语，只陪你从构图、色彩、光影、线条、故事与历史一层层看进去。看得多了，审美会提高，艺术也会从“高冷”变成你观察世界、表达自己、继续创作的底气。</p>
+      <p>每日审美提升 小野艺术馆源于一个简单的愿望：把世界名画从展柜和教科书里请出来，放到每天的生活里。每天免费开放 20 幅公共领域名画，不要求你先懂术语，只陪你从构图、色彩、光影、线条、故事与历史一层层看进去。看得多了，审美会提高，艺术也会从“高冷”变成你观察世界、表达自己、继续创作的底气。</p>
     </section>`;
   }
   return `<section class="museum-shell mission-band" aria-labelledby="museum-mission-title">
@@ -597,7 +597,7 @@ function updateHomePage(language, html, editions, currentEdition) {
   const taglineHtml = escapeHtml(currentTaglines[language]);
   const editionCount = editions.length;
   const totalWorks = editionCount * 20;
-  const brand = isChinese ? '性·每日美术馆' : 'Xing · Daily Art Museum';
+  const brand = isChinese ? '每日审美提升 小野艺术馆' : 'Xing · Daily Art Museum';
   const byline = [firstWork.metadata.artistDisplayName, firstWork.metadata.objectDate].filter(Boolean).join(' · ');
 
   html = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${brand}｜${currentEdition.themeHtml}</title>`);
@@ -676,7 +676,7 @@ function updateArchivePage(language, html, editions) {
 function page(language, title, suffix, main, description) {
   const otherLanguage = language === 'zh' ? 'en' : 'zh';
   const labels = language === 'zh'
-    ? { brand: '性·每日美术馆', today: '今日', archive: '归档', search: '搜索', switchLanguage: 'English', footer: '每日 20 幅 · 中英双语 · 来源与许可可核查' }
+    ? { brand: '每日审美提升 小野艺术馆', today: '今日', archive: '归档', search: '搜索', switchLanguage: 'English', footer: '每日 20 幅 · 中英双语 · 来源与许可可核查' }
     : { brand: 'Xing · Daily Art Museum', today: 'Today', archive: 'Archive', search: 'Search', switchLanguage: '中文', footer: 'Twenty works a day · bilingual catalogue · verifiable sources and licences' };
   return '<!doctype html>\n' +
     `<html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
