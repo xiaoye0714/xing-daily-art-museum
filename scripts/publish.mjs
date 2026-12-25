@@ -67,7 +67,7 @@ const seoBrands = {
     searchKeywords: '艺术搜索,名画搜索,艺术家,艺术风格,名画赏析,美术馆,审美,提高审美,每日审美提升 小野艺术馆',
     dayTitle: (theme) => `${theme}｜20幅艺术名画细读·提高审美｜每日审美提升 小野艺术馆`,
     dayDescription: (theme, tagline) => `${theme}${tagline ? `——${tagline}` : ''}。每日审美提升 小野艺术馆本期细读 20 幅公共领域艺术名画，用构图、色彩、光影与故事带你提高审美，附 20 项艺术赏析、画面故事和创作启发。`,
-    artworkTitle: (title, artist) => `${title}｜${artist ? `${artist}｜` : ''}20项艺术赏析·提高审美｜每日审美提升 小野艺术馆`,
+    artworkTitle: (title, artist) => `${title}｜${artist ? `${artist}｜` : ''}每日审美提升 小野艺术馆`,
     artworkDescription: (title, artist, dateLabel) => `${title}${artist ? `，${artist}` : ''}${dateLabel ? `，${dateLabel}` : ''}。每日审美提升 小野艺术馆用 20 项艺术赏析，从构图、色彩、光影与画面故事带你提高审美，真正看懂这幅世界名画。`,
     logoAlt: '每日审美提升 小野艺术馆',
   },
@@ -260,7 +260,7 @@ function seoForPage(language, relativePath, html, editionCount) {
         inLanguage: config.lang,
         creator: artist ? { '@type': 'Person', name: artist } : undefined,
         dateCreated: dateLabel.split('·')[0].trim() || undefined,
-        artform: 'Painting',
+        artMedium: stripHtml(html.match(/<dt>(?:媒材|Medium)<\/dt><dd>([^<]+)/)?.[1]||'') || undefined,
         license: 'https://creativecommons.org/publicdomain/mark/1.0/',
         isPartOf: artworkDay ? { '@id': `${siteOrigin}${base}/${language}/days/${artworkDay}/#article` } : undefined,
         mainEntityOfPage: { '@id': `${canonical}#webpage` },
@@ -399,6 +399,63 @@ function walkHtmlFiles(relativeDir) {
   return output;
 }
 
+const learnPath = base + '/zh/learn/looking.html';
+const lessons = [
+ ['light','光影','为什么同一片白色，有时像水，有时像纸？','先眯起眼睛，找出画面里最亮的三块形状。再睁眼看亮处旁边的颜色。柯罗把一条亮水夹在深树之间，在《信》里则用膝头的浅色托住纸张。遮住周围的暗色，亮处还会那么显眼吗？','2026-12-23-09','远塔与河流','2026-12-23-17','信','只用黑白灰画三块明暗，保持亮部面积不变，把它移到画面边缘。'],
+ ['color','色彩','蓝色怎样让一座山退到远处？','先看塞尚画中的松树和高架桥，再看另一幅圣维克多山。少了近处醒目的树干，山脚的黄绿与山峰的蓝紫仍能让眼睛感到距离。试着用手挡住山脚，只看蓝色部分。','2026-12-24-12','圣维克多山与高架桥','2026-12-24-13','圣维克多山','保留相同的山形，交换山脚和山顶的冷暖色。哪一次看起来更远？'],
+ ['composition','构图','画面留白怎样改变动作的速度？','看德加把两位舞者放在画面右上角，前面只留地板。再看乐手和学员分别占住对角的《舞蹈课》。一张让眼睛越过空地，另一张让目光在两个人之间折返。','2026-12-21-01','把杆练习','2026-12-21-02','舞蹈课','用纸挡住一半地板。舞鞋离画框近了，你还会觉得它轻吗？'],
+ ['gesture','人物','遮住眼睛，怎么判断一个人在看哪里？','先把手指放在屏幕上挡住眼睛。德加画玛丽时，鼻尖和帽缘把方向指向左边。毕沙罗笔下两位农妇一高一低，头部的倾角把她们之间的空地变成了交谈的地方。','2026-12-25-01','玛丽·迪奥','2026-12-25-13','两位年轻农妇','只画头、肩和手臂三根线，让同一人物分别显得在倾听和在走神。']
+];
+function guidePage(){
+ const title='怎样提高审美？从八幅名画学会看画｜每日审美提升 小野艺术馆';
+ const desc='每天用十分钟练习看画。对照柯罗、塞尚、德加和毕沙罗的八幅作品，从光影、色彩、构图和人物姿势入手，学会用画面细节说出自己的判断。';
+ const url=siteOrigin+learnPath;
+ const link=id=>base+'/zh/artworks/art-'+id+'/';
+ const panel=(id,label)=>{
+  const f=fs.readFileSync(path.join(site,'zh/artworks/art-'+id+'/index.html'),'utf8');
+  const img=f.match(/<img[^>]* src="([^"]+)"/)?.[1];
+  if(!img || !fs.existsSync(path.join(site,img.slice(base.length)))) throw Error('Missing guide image '+id);
+  return '<a href="'+link(id)+'"><img loading="lazy" src="'+img+'" alt="'+label+'">'+label+' ↗</a>';
+ };
+ const ld={'@context':'https://schema.org','@type':'Article',headline:title,description:desc,url,inLanguage:'zh-CN',author:{'@type':'Organization',name:'每日审美提升 小野艺术馆',url:siteOrigin+base+'/zh/'},about:lessons.flatMap(x=>[4,6].map(k=>({'@type':'VisualArtwork',name:x[k+1],url:siteOrigin+link(x[k])})))};
+ return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><meta name="description" content="${desc}"><link rel="canonical" href="${url}"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${url}"><meta property="og:image" content="${siteOrigin}${base}/assets/museum/2026-12-21/rebuild/01-436139.jpg"><script type="application/ld+json">${JSON.stringify(ld)}</script><style>body{max-width:920px;margin:auto;padding:28px 5vw 70px;background:#f5f1e7;color:#182527;font:18px/1.85 system-ui}a{color:#90421f;text-underline-offset:5px}nav{display:flex;gap:20px;flex-wrap:wrap}h1,h2{font-family:serif;line-height:1.3;text-wrap:balance}h1{font-size:clamp(34px,5vw,64px)}h2{font-size:clamp(25px,4vw,38px)}section{border-top:1px solid #b9b2a6;margin-top:42px;padding-top:28px}b{color:#924522}div{display:grid;grid-template-columns:1fr 1fr;gap:18px}img{display:block;width:100%;height:clamp(210px,32vw,380px);object-fit:contain;background:#201f1b}aside{background:#ebe3d4;padding:18px;margin-top:22px}@media(max-width:580px){div{grid-template-columns:1fr}img{height:auto}}</style></head><body><nav><a href="${base}/zh/">每日审美提升 小野艺术馆</a><a href="${base}/zh/archive/">往期展览</a></nav><main><h1>怎样提高审美？<br>从八幅名画学会看画</h1><p>先选一对画。用一分钟说出第一眼看到了什么，用三分钟找出让你这样看的线条或颜色，再用六分钟改动一个细节，看看原来的感受还在不在。</p><nav>${lessons.map(x=>'<a href="#'+x[0]+'">'+x[1]+'</a>').join('')}</nav>${lessons.map(([id,k,q,p,a,t,b,u,e],i)=>`<section id="${id}"><b>0${i+1} · ${k}</b><h2>${q}</h2><div>${panel(a,t)}${panel(b,u)}</div><p>${p}</p><aside><b>动手试试　</b>${e}</aside></section>`).join('')}<section><h2>怎样知道自己看得更仔细了？</h2><p>一周后再看同一幅画，补完这句话：“我先看到____，因为____。如果改变____，我会觉得____。” 能指出一个以前忽略的细节，就把它记下来。</p><p>本文由小野艺术馆整理，AI 辅助撰写。作品信息以各作品页所链的大都会艺术博物馆记录为准，观看感受和练习为本站解读。</p><a href="${base}/zh/">去看今日二十幅 →</a></section></main></body></html>`;
+}
+let artistRows;
+function readingLinks(html,relativePath,seo){
+ if(!relativePath.startsWith('zh/'))return html;
+ html=html.replace(/<!--study-->[\s\S]*?<!--endstudy-->/g,'').replace(/<header class="site-header">/g,'<header class="site-header" data-nosnippet>').replace(/<a class="skip" href=/g,'<a class="skip" data-nosnippet href=');
+ const block=s=>'<!--study-->'+s+'<!--endstudy-->';
+ const guide='<a href="'+learnPath+'">怎样提高审美？用八幅名画练习光影、色彩、构图与人物观察 →</a>';
+ if(['zh/index.html','zh/archive/index.html'].includes(relativePath)||relativePath.includes('/days/')){
+  const box=block('<aside class="museum-shell" style="padding-block:1.2rem;line-height:1.8;border-top:1px solid #aaa6"><strong>看画入门　</strong>'+guide+'</aside>');
+  if(relativePath==='zh/index.html')return html.replace('<section class="works-section">', box+'<section class="works-section">');
+  if(relativePath==='zh/archive/index.html')return html.replace('<h1>每一期都保留下来</h1>','<h1>往期名画展览</h1>').replace('</h1>','</h1>'+box);
+  return html.replace('</main>',box+'</main>');
+ }
+ if(!relativePath.includes('/artworks/'))return html;
+ const node=seo.jsonLd['@graph'][2];
+ const pick=k=>stripHtml(html.match(new RegExp('<h3>'+k+'</h3>\\s*</div>\\s*<p>([^<]+)</p>'))?.[1]||'').trim();
+ const curated={
+ 'art-2026-12-24-20':'三位牌手的肩膀、帽檐和手臂把视线引向桌心。试着挡住那块浅色桌面，看看三个人还像不像围坐在一起。',
+ 'art-2026-12-25-01':'看不见玛丽在注视什么，耳边的一粒光却让人停下来。顺着帽檐和鼻梁看，目光会走出画面左侧。',
+ 'art-2026-12-24-13':'蓝紫色的山脊时断时续，黄绿的田地把山向远处推。遮住山脚，再判断峰顶有多远。',
+ 'art-2026-12-21-01':'两名舞者挤在右上角，大片地板把我们隔在几步之外。用手挡住一半地板，看脚尖是否还那么轻。',
+ 'art-2026-12-22-15':'浅色蒸汽几乎吞没了右侧码头。全画最亮的地方，恰好是最没有固定形状的地方。'
+ };
+ const id=relativePath.split('/')[2];
+ const insight=curated[id]||pick('审美与创新'), focus=pick('视觉焦点与观看路径');
+ const source=html.match(/href="(https:\/\/(?:www\.)?metmuseum.org\/art\/collection\/search\/\d+)"/)?.[1];
+ if(source)node.sameAs=source;
+ if(!insight)return html;
+ const author=stripHtml(html.match(/class="artwork-artist">([^<]+)/)?.[1]||'');
+ seo.description=node.description=[author,'《'+node.name+'》'].join('')+'。'+insight.replace(/[。；;]*$/,'。')+(focus?'观看线索：'+focus:'');
+ artistRows ??= JSON.parse(fs.readFileSync(path.join(site,'assets/search-zh.json'),'utf8')).sort((a,b)=>a.id.localeCompare(b.id));
+ const peers=artistRows.filter(r=>author && r.artist===author && r.id!==id && /^art-\d{4}-\d{2}-\d{2}-\d{2}$/.test(r.id) && fs.existsSync(path.join(site,'zh/artworks',r.id,'index.html'))).slice(0,2);
+ const more=peers.length?'<p>同一作者，换一幅看　'+peers.map(r=>'<a href="'+base+'/zh/artworks/'+r.id+'/">《'+escapeHtml(r.title)+'》</a>').join('　')+'</p>':'';
+ const intro=block('<aside style="border-left:3px solid #a74125;padding-left:1em;line-height:1.8;margin:1.4em 0"><strong>看画提示</strong><p>'+escapeHtml(insight)+'</p>'+(focus?'<p>视线怎么走？ '+escapeHtml(focus)+'</p>':'')+'</aside>');
+ return html.replace(/(<p class="artwork-style">[^<]*<\/p>)/,'$1'+intro).replace('</main>',block('<aside class="museum-shell" style="padding-block:2rem;line-height:1.9">'+more+guide+'<p>本站解读由 AI 辅助撰写，画面推想与象征含义供讨论。'+(source?'<a href="'+source+'">核对大都会艺术博物馆原始记录 ↗</a>':'请参照作品来源核对馆藏信息。')+'</p></aside>')+'</main>');
+}
+
 function applySiteMetadata() {
   const seoVersion = '2026-12-16-keywords-v1';
   const seoMarker = 'seo-meta-version.json';
@@ -434,10 +491,11 @@ function applySiteMetadata() {
     } else {
       seo = seoForPage(language, relativePath, html, editionCount);
     }
+    html = readingLinks(html,relativePath,seo);
     const after = replaceSeoHead(html, seo);
     if (after !== before) changed += 1;
     writeIfChanged(relativePath, after);
-    if (needsFullSync) changedFiles.add(relativePath);
+    if (needsFullSync || process.env.ART_REFRESH === '1') changedFiles.add(relativePath);
   }
   writeIfChanged(seoMarker, JSON.stringify({ version: seoVersion, pages: relativePaths.length }, null, 2) + '\n');
   console.log(`SEO metadata updated on ${changed} HTML pages (${relativePaths.length} checked)`);
@@ -782,8 +840,8 @@ for (const language of ['zh', 'en']) {
   const latestBlock = `<p class="museum-shell latest-edition" data-rebuilt-edition="${date}"><strong>${isChinese ? '最新一期' : 'Latest edition'}</strong> <a href="${base}/${language}/${dailySuffix}">${escapeHtml(editionTitle)}</a></p>`;
   const homeEntry = `${language}/index.html`;
   const archiveEntry = `${language}/archive/index.html`;
-  let homeHtml = fs.readFileSync(path.join(site, homeEntry), 'utf8');
-  let archiveHtml = fs.readFileSync(path.join(site, archiveEntry), 'utf8');
+  let homeHtml = fs.readFileSync(path.join(site, homeEntry), 'utf8').replace(/<!--study-->[\s\S]*?<!--endstudy-->/g,'');
+  let archiveHtml = fs.readFileSync(path.join(site, archiveEntry), 'utf8').replace(/<!--study-->[\s\S]*?<!--endstudy-->/g,'');
   const latestDate = homeHtml.match(/data-rebuilt-edition="([^"]+)"/)?.[1] ?? archiveHtml.match(/data-rebuilt-edition="([^"]+)"/)?.[1];
   if (!latestDate || latestDate <= date) {
     const editions = collectEditions(language);
@@ -801,7 +859,7 @@ for (const language of ['zh', 'en']) {
 
 const sitemapPath = path.join(site, 'sitemap.xml');
 const existingSitemap = fs.readFileSync(sitemapPath, 'utf8');
-const sitemapUrls = [
+const sitemapUrls = [siteOrigin+learnPath,
   `${siteOrigin}${base}/zh/days/${date}/`, `${siteOrigin}${base}/en/days/${date}/`,
   ...works.flatMap((work) => [`${siteOrigin}${base}/zh/artworks/${work.id}/`, `${siteOrigin}${base}/en/artworks/${work.id}/`]),
 ];
@@ -839,6 +897,7 @@ const robotsText = [
 ].join('\n');
 writeIfChanged('robots.txt', robotsText);
 applySiteMetadata();
+writeFile('zh/learn/looking.html',guidePage());
 
 // These entry points depend on the current date and must be uploaded even when
 // a previous local build already updated the working copy.
@@ -990,13 +1049,21 @@ async function publishToGithub() {
   const ref = await ghJson([`repos/${repoName}/git/ref/heads/main`]);
   const baseSha = ref.object.sha;
   const entries = [];
-  await mapLimit([...changedFiles].sort(), 2, async (relativePath) => {
+  const all=[...changedFiles].sort();
+  let parentTree=baseSha;
+  const pages=all.filter(f=>f.endsWith('.html'));
+  for(let i=0;i<pages.length;i+=100){
+    const batch=pages.slice(i,i+100).map(f=>({path:f,mode:'100644',type:'blob',content:fs.readFileSync(path.join(site,f),'utf8')}));
+    const interim=await ghJson([`repos/${repoName}/git/trees`, '--method', 'POST'],{base_tree:parentTree,tree:batch});
+    parentTree=interim.sha;
+  }
+  await mapLimit(all.filter(f=>!f.endsWith('.html')), 2, async (relativePath) => {
     const content = fs.readFileSync(path.join(site, relativePath)).toString('base64');
     const blob = await ghJson([`repos/${repoName}/git/blobs`, '--method', 'POST'], { content, encoding: 'base64' });
     entries.push({ path: relativePath, mode: '100644', type: 'blob', sha: blob.sha });
   });
   entries.sort((a, b) => a.path.localeCompare(b.path));
-  const tree = await ghJson([`repos/${repoName}/git/trees`, '--method', 'POST'], { base_tree: baseSha, tree: entries });
+  const tree = await ghJson([`repos/${repoName}/git/trees`, '--method', 'POST'], { base_tree: parentTree, tree: entries });
   const commit = await ghJson([`repos/${repoName}/git/commits`, '--method', 'POST'], {
     message: `Publish daily art museum ${date}`,
     tree: tree.sha,
