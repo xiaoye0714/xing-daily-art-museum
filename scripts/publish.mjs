@@ -665,17 +665,14 @@ function updateHomePage(language, html, editions, currentEdition) {
     `<link rel="preload" as="image" href="${heroImage}" fetchpriority="high">`);
 
   const heroHtml = `<section class="hero museum-shell">
-      <a class="hero__visual" href="${dailyUrl}">
-        <img src="${heroImage}" alt="${escapeHtml(firstTitle)}" loading="eager" decoding="async" fetchpriority="high">
-        <div class="hero__veil"></div>
-        <div class="hero__caption"><p class="eyebrow">${date} · 20 ${isChinese ? '幅作品' : 'works'}</p><h1>${currentEdition.themeHtml}</h1><p>${taglineHtml}</p></div>
-      </a>
-      <div class="hero__copy">
-        <p class="eyebrow">${isChinese ? '本期策展' : 'Current Edition'}</p><h2>${escapeHtml(firstTitle)}</h2>
-        <p class="byline">${escapeHtml(byline)}</p>
+      <figure class="cover-plate"><a class="hero__visual" href="${dailyUrl}">
+        <img src="${heroImage}" alt="${escapeHtml(firstTitle)}" loading="eager" decoding="async" fetchpriority="high"></a>
+        <figcaption><strong>${escapeHtml(firstTitle)}</strong><span>${escapeHtml(byline)}</span></figcaption>
+      </figure>
+      <div class="hero__copy"><p class="eyebrow">${date} · 20 ${isChinese ? '幅作品' : 'works'}</p><h1>${currentEdition.themeHtml}</h1>
         <p class="standfirst">${taglineHtml}</p>
-        <dl class="stats"><div><dt>${editionCount}</dt><dd>${isChinese ? '期专题' : 'editions'}</dd></div><div><dt>${totalWorks}</dt><dd>${isChinese ? '幅作品' : 'works'}</dd></div><div><dt>20</dt><dd>${isChinese ? '项分析' : 'fields'}</dd></div></dl>
         <div class="hero__actions"><a class="button button--dark" href="${dailyUrl}">${isChinese ? '打开完整专题' : 'Open full edition'}</a><a class="button button--line" href="${base}/${language}/search/">${isChinese ? '搜索' : 'Search'}</a></div>
+        <dl class="stats"><div><dt>${editionCount}</dt><dd>${isChinese ? '期专题' : 'editions'}</dd></div><div><dt>${totalWorks}</dt><dd>${isChinese ? '幅作品' : 'works'}</dd></div><div><dt>20</dt><dd>${isChinese ? '项分析' : 'fields'}</dd></div></dl>
       </div>
     </section>`;
   if (!/<section class="hero museum-shell">[\s\S]*?<\/section>/.test(html)) throw new Error(`Missing home hero section for ${language}`);
@@ -847,7 +844,7 @@ for (const language of ['zh', 'en']) {
     const editions = collectEditions(language);
     const currentEdition = editions.find((edition) => edition.date === date);
     if (!currentEdition) throw new Error(`Could not find ${date} in the ${language} edition directory`);
-    homeHtml = updateHomePage(language, homeHtml, editions, currentEdition);
+    homeHtml = updateHomePage(language, homeHtml, editions, currentEdition).replace('assets/site.css"', 'assets/site.css?v=gallery25"');
     archiveHtml = updateArchivePage(language, archiveHtml, editions);
     for (const [entry, html] of [[homeEntry, homeHtml], [archiveEntry, archiveHtml]]) {
       let rendered = html.replace(/<p\b[^>]*data-rebuilt-edition="[^"]+"[^>]*>[\s\S]*?<\/p>/g, '');
